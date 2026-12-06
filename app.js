@@ -16,6 +16,11 @@
   'use strict';
 
   /* ---------- 1. Helpers + storage ---------- */
+  const TAP_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5a4 4 0 0 1 7-2.6" opacity=".55"/><path d="M9 12V6a1.5 1.5 0 0 1 3 0v5"/><path d="M12 10.5a1.5 1.5 0 0 1 3 0v1"/><path d="M15 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-.8a6 6 0 0 1-4.6-2.2l-2.4-3a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg>';
+  const CHECK_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const X_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const HEART_IC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -256,7 +261,7 @@
     const t = totals(todayLog()), G = db.goals, left = G.carb - t.c, over = left < 0;
     $('#heroRing').innerHTML = ring(150, 14, t.c / G.carb, over ? '#ff6b70' : '#ffb25e', 'rgba(255,255,255,.12)') +
       `<div class="ring-c"><b id="hrNum">0</b><small>${over ? 'g over budget' : 'g carbs left'}<br>of ${G.carb} g</small></div>`;
-    $('#miniFiber').innerHTML = `<div class="mr">${ring(44, 6, t.f / G.fiber, '#3ee0a1', 'rgba(255,255,255,.12)')}</div><div><b>${r1(t.f)} / ${G.fiber} g</b><small>Fiber ↑</small></div>`;
+    $('#miniFiber').innerHTML = `<div class="mr">${ring(44, 6, t.f / G.fiber, '#3ee0a1', 'rgba(255,255,255,.12)')}</div><div><b>${r1(t.f)} / ${G.fiber} g</b><small>Fiber</small></div>`;
     $('#miniSugar').innerHTML = `<div class="mr">${ring(44, 6, t.s / G.sugar, t.s > G.sugar ? '#ff6b70' : '#b99bff', 'rgba(255,255,255,.12)')}</div><div><b>${r1(t.s)} / ${G.sugar} g</b><small>Sugar${db.settings.showCal ? ` · ${Math.round(t.k)} kcal` : ''}</small></div>`;
     animateRings($('.hero'));
     countTo($('#hrNum'), 'hr', Math.abs(left));
@@ -281,7 +286,7 @@
       return `<div class="uc ${M === cm ? 'now' : ''}"><div class="meal-l"><span>${M.toUpperCase()}</span>${M === cm ? '<span class="nowtag">NOW</span>' : `<span>${u.learned ? 'USUAL' : 'IDEA'}</span>`}</div>
         <h4>${esc(u.food.name)}</h4><div class="mac">${esc(amtLabel(u.food, u.amt))} · ${v.c} g carbs · ${v.f} g fiber</div>
         <div>${impTag(v, true)}</div>
-        <button type="button" class="logbtn ${done ? 'done' : ''}" data-usual="${M}">${done ? '✓ Logged · log again' : '⚡ Log in one tap'}</button></div>`;
+        <button type="button" class="logbtn ${done ? 'done' : ''}" data-usual="${M}">${done ? CHECK_IC + 'Logged · add again' : TAP_IC + 'Log in one tap'}</button></div>`;
     }).join('');
 
     // Meals with per-meal carb budgets
@@ -362,7 +367,7 @@
   let pick = curMeal(), scanStop = null, listFoods = [];
   function sheet(html) { $('#sh').innerHTML = html; $('#ov').hidden = false; $('#sh').scrollTop = 0; }
   function closeSheet() { if (scanStop) { scanStop(); scanStop = null; } $('#ov').hidden = true; $('#sh').innerHTML = ''; $('#fab').classList.remove('open'); }
-  const head = (t) => `<div class="row"><h3>${t}</h3><button class="x" type="button" data-close aria-label="Close">✕</button></div>`;
+  const head = (t) => `<div class="row"><h3>${t}</h3><button class="x" type="button" data-close aria-label="Close">${X_IC}</button></div>`;
   const seg = (sel) => `<div class="seg" role="group" aria-label="Meal">${MEALS.map((M) => `<button type="button" data-meal="${M}" class="${M === sel ? 'on' : ''}">${M}</button>`).join('')}</div>`;
   const ICON = {
     scan: '<svg viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M8 8v8M12 8v8M16 8v8"/></svg>',
@@ -370,7 +375,7 @@
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
     drop: '<svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>',
     doc: '<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
-    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    bolt: TAP_IC,
   };
   // Method switcher shown at the top of every logging sheet
   const methods = (active) => `<div class="methods">${[['scan', 'Scan'], ['photo', 'Photo'], ['search', 'Search']].map(([k, l]) => `<button type="button" data-open="${k}" class="${k === active ? 'on' : ''}">${ICON[k]}${l}</button>`).join('')}</div>`;
@@ -497,7 +502,7 @@
     }
   }
   async function handleCode(code) {
-    if ($('#cam')) $('#cam').innerHTML = `<div class="scanfx"></div><span style="position:relative">✓ Barcode ${esc(code)}<br><small>Looking it up…</small></span>`;
+    if ($('#cam')) $('#cam').innerHTML = `<div class="scanfx"></div><span style="position:relative">Barcode ${esc(code)} found<br><small>Looking it up…</small></span>`;
     $('#bcRes').innerHTML = '';
     try {
       const food = await lookupBarcode(code);
@@ -700,7 +705,7 @@
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
   function renderChat() {
     $('#posts').innerHTML = '<p class="lbl">CARB CIRCLE</p>' + db.posts.map((p) => `<div class="post"><div class="av" style="background:${esc(p.c)}">${esc(p.i)}</div>
-      <div><b>${esc(p.n)}</b> ${esc(p.t)}<small><span>${ago(p.at)}</span><button type="button" data-cheer="${esc(p.id)}">${p.cheered ? '♥' : '♡'} ${p.cheers} cheers</button>${p.mine ? `<button type="button" data-delpost="${esc(p.id)}">Delete</button>` : ''}</small></div></div>`).join('');
+      <div><b>${esc(p.n)}</b> ${esc(p.t)}<small><span>${ago(p.at)}</span><button type="button" data-cheer="${esc(p.id)}"><span class="heart ${p.cheered ? 'on' : ''}">${HEART_IC}</span>${p.cheers} cheers</button>${p.mine ? `<button type="button" data-delpost="${esc(p.id)}">Delete</button>` : ''}</small></div></div>`).join('');
   }
   function renderSettings() {
     ['carb', 'fiber', 'sugar'].forEach((k) => { $('#g-' + k).textContent = db.goals[k] + ' g'; });
@@ -889,7 +894,9 @@
   }
 
   load(); save(); applyTheme();
-  if (db.session) enterApp(); else show('splash');
+  // Always open on the splash screen (for presenting). Your logged meals stay saved.
+  db.session = null; save();
+  show('splash');
   tick();
   setInterval(tick, 20000);
   setInterval(() => { if (db.session && !$('#app').hidden) renderHome(); }, 5 * 60000);
