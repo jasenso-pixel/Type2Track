@@ -524,16 +524,56 @@
     if (meal) pick = meal;
     aiItems = [];
     const hasKey = !!(db.settings.aiKey.trim() || db.settings.gemKey.trim());
-    sheet(head(`Photo for ${pick}`) + methods('photo') + `<div class="cam" id="pc"><span>${ICON.photo.replace('<svg', '<svg width="44" height="44" style="fill:none;stroke:#cfd6e6;stroke-width:1.6"')}<br>Take or upload a photo of your plate</span></div>
-      <div class="btns2"><label class="btn primary">Take / upload<input type="file" accept="image/*" capture="environment" id="pFile" hidden></label>
+    sheet(head(`Photo for ${pick}`) + methods('photo') + `<div class="cam" id="pc"><video id="pv" playsinline muted></video><div class="cap" id="pCap">Starting camera…</div></div>
+      <button class="btn primary wide shutter" type="button" id="pShot" disabled>${ICON.photo.replace('<svg', '<svg class="ic"')}Take photo</button>
+      <div class="btns2"><label class="btn soft">Upload photo<input type="file" accept="image/*" capture="environment" id="pFile" hidden></label>
       <button class="btn soft" type="button" id="pDescBtn">Describe it</button></div>
+      <button class="link" type="button" id="pSample" style="width:100%;margin-top:6px">Try a sample plate</button>
       ${hasKey ? '' : '<p class="fine">Add a free Gemini API key in Settings for real photo recognition. Without one you’ll get a demo estimate.</p>'}
       <div id="pDesc" hidden><label class="stack-lbl" for="pText">What did you eat?</label><textarea class="field" id="pText" placeholder="e.g. grilled chicken, about a cup of white rice, side salad"></textarea><button class="btn primary cta" type="button" id="pTextGo">Estimate carbs</button></div>
       <div id="pr"></div>`);
+
+    // Live camera preview with a shutter button (webcam on laptops, back camera on phones)
+    let stream = null;
+    const stopCam = () => { if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; } };
+    scanStop = stopCam;
+    const cap = (t) => { if ($('#pCap')) $('#pCap').textContent = t; };
+    (async () => {
+      if (!navigator.mediaDevices?.getUserMedia) { cap('Camera not available here – use Upload photo.'); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (!$('#pv')) { stopCam(); return; }
+        const v = $('#pv'); v.srcObject = stream; await v.play();
+        cap('Frame your plate, then tap Take photo');
+        $('#pShot').disabled = false;
+      } catch (err) {
+        cap(err && err.name === 'NotAllowedError' ? 'Camera permission blocked – use Upload photo.' : 'Could not start the camera – use Upload photo.');
+      }
+    })();
+
+    const analyzeShown = async (b64, url) => {
+      stopCam(); scanStop = null;
+      $('#pc').innerHTML = `<img src="${url}" alt="Your meal photo"><div class="scanfx"></div><div class="cap">Analyzing your plate…</div>`;
+      $('#pShot').hidden = true;
+      try { await analyze({ image: b64 }); } catch (err) { showAiError(err); }
+      $$('#pc .cap, #pc .scanfx').forEach((x) => x.remove());
+    };
+    $('#pShot').addEventListener('click', () => {
+      const v = $('#pv'); if (!v || !v.videoWidth) return;
+      const sc = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', 0.82);
+      analyzeShown(url.split(',')[1], url);
+    });
     $('#pFile').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      $('#pc').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Your meal photo"><div class="scanfx"></div><div class="cap">Analyzing your plate…</div>`;
-      try { await analyze({ image: await shrinkImage(f) }); } catch (err) { showAiError(err); }
+      try { analyzeShown(await shrinkImage(f), URL.createObjectURL(f)); } catch (err) { showAiError(err); }
+    });
+    $('#pSample').addEventListener('click', async () => {
+      stopCam(); scanStop = null; $('#pShot').hidden = true;
+      $('#pc').innerHTML = `<svg viewBox="0 0 200 140" width="240" aria-label="Sample plate: chicken, rice and broccoli" role="img"><ellipse cx="100" cy="75" rx="92" ry="62" fill="#e9edf5"/><ellipse cx="100" cy="75" rx="72" ry="47" fill="#fff"/><path d="M48 70q22-28 48-6q-22 28-48 6z" fill="#d9a46a"/><path d="M58 66l26 4M60 74l24-2" stroke="#b57d45" stroke-width="2"/><circle cx="122" cy="56" r="17" fill="#f3eedd"/><circle cx="138" cy="72" r="15" fill="#efe7cf"/><circle cx="111" cy="93" r="10" fill="#3d8b4a"/><circle cx="127" cy="99" r="9" fill="#2f7a3d"/><circle cx="96" cy="99" r="9" fill="#3d8b4a"/></svg><div class="scanfx"></div><div class="cap">Analyzing sample plate…</div>`;
+      try { await analyze({ demo: true }); } catch (err) { showAiError(err); }
       $$('#pc .cap, #pc .scanfx').forEach((x) => x.remove());
     });
     $('#pDescBtn').addEventListener('click', () => { $('#pDesc').hidden = false; $('#pText').focus(); });
@@ -553,19 +593,19 @@
     });
   }
   const AI_PROMPT = 'You estimate nutrition for a Type 2 diabetes food log. Identify each separate food or drink. Estimate a realistic portion and the nutrition for THAT portion. Reply with ONLY JSON, no other text: {"items":[{"name":"","portion":"e.g. 1 cup","grams":0,"carbs":0,"fiber":0,"sugar":0,"kcal":0}],"confidence":"low|medium|high","note":"one short sentence on what could make the estimate off"}';
-  async function analyze({ image, text }) {
+  async function analyze({ image, text, demo }) {
     $('#pr').innerHTML = '<div class="spin" aria-label="Analyzing"></div>';
     const key = db.settings.aiKey.trim(), gem = db.settings.gemKey.trim();
     let result;
-    if (gem) {
+    if (gem && !demo) {
       result = await askGemini(gem, image, text);
-    } else if (!key) {
+    } else if (!key || demo) {
       await sleep(1400);
       result = { items: [
         { name: 'Grilled chicken', portion: '~4 oz', grams: 113, carbs: 0, fiber: 0, sugar: 0, kcal: 185 },
         { name: 'Brown rice', portion: '~1 cup', grams: 195, carbs: 45, fiber: 3.5, sugar: 1, kcal: 215 },
         { name: 'Broccoli', portion: '~1 cup', grams: 90, carbs: 6, fiber: 2.4, sugar: 1.5, kcal: 30 },
-      ], confidence: 'demo', note: 'Demo estimate – add a free Gemini key in Settings to analyze your real photo.' };
+      ], confidence: 'demo', note: demo ? 'Sample plate with demo values.' : 'Demo estimate – add a free Gemini key in Settings to analyze your real photo.' };
     } else {
       const content = image
         ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text: AI_PROMPT }]

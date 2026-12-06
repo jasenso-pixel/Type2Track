@@ -504,3 +504,6 @@ textarea.field { min-height: 80px; resize: vertical; }
 .btn .ic { width: 20px; height: 20px; }
 .actions .ai-ic .ic { width: 22px; height: 22px; }
 .post small button { display: inline-flex; align-items: center; }
+
+.shutter { margin: 0 0 10px; }
+.btns2 .btn { width: 100%; }
