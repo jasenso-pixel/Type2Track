@@ -560,10 +560,10 @@
     };
     $('#pShot').addEventListener('click', () => {
       const v = $('#pv'); if (!v || !v.videoWidth) return;
-      const sc = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+      const sc = Math.min(1, 768 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
       c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
       c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      const url = c.toDataURL('image/jpeg', 0.82);
+      const url = c.toDataURL('image/jpeg', 0.75);
       analyzeShown(url.split(',')[1], url);
     });
     $('#pFile').addEventListener('change', async (e) => {
@@ -583,10 +583,10 @@
     return new Promise((ok, bad) => {
       const img = new Image();
       img.onload = () => {
-        const sc = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        const sc = Math.min(1, 768 / Math.max(img.width, img.height)), c = document.createElement('canvas');
         c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        ok(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+        ok(c.toDataURL('image/jpeg', 0.75).split(',')[1]);
       };
       img.onerror = () => bad(new Error('Could not read that image.'));
       img.src = URL.createObjectURL(file);
@@ -594,7 +594,11 @@
   }
   const AI_PROMPT = 'You estimate nutrition for a Type 2 diabetes food log. Identify each separate food or drink. Estimate a realistic portion and the nutrition for THAT portion. Reply with ONLY JSON, no other text: {"items":[{"name":"","portion":"e.g. 1 cup","grams":0,"carbs":0,"fiber":0,"sugar":0,"kcal":0}],"confidence":"low|medium|high","note":"one short sentence on what could make the estimate off"}';
   async function analyze({ image, text, demo }) {
-    $('#pr').innerHTML = '<div class="spin" aria-label="Analyzing"></div>';
+    $('#pr').innerHTML = '<div class="spin" aria-label="Analyzing"></div><p class="fine center" id="aiTime">Analyzing… 0s</p>';
+    const t0 = Date.now(), tick = setInterval(() => { const el = $('#aiTime'); if (el) el.textContent = `Analyzing… ${Math.round((Date.now() - t0) / 1000)}s`; else clearInterval(tick); }, 500);
+    try { return await analyzeInner({ image, text, demo }); } finally { clearInterval(tick); }
+  }
+  async function analyzeInner({ image, text, demo }) {
     const key = db.settings.aiKey.trim(), gem = db.settings.gemKey.trim();
     let result;
     if (gem && !demo) {
@@ -627,19 +631,31 @@
   }
 
   // Google Gemini (free tier). Tries the "latest flash" alias, then a fixed model name.
+  let gemModel = null; // remembers which model worked so later photos skip the retries
   async function askGemini(key, image, text) {
     const parts = [{ text: AI_PROMPT + (text ? '\n\nMeal description: ' + text : '') }];
     if (image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: image } });
+    const models = gemModel ? [gemModel] : ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
     let lastErr;
-    for (const model of ['gemini-flash-latest', 'gemini-2.5-flash']) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2 } }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 404) { lastErr = new Error('Gemini model not found.'); continue; }
+    for (const model of models) {
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+      let res, data;
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 700 } }),
+        });
+        data = await res.json().catch(() => ({}));
+      } catch (err) {
+        clearTimeout(timer);
+        throw new Error(err.name === 'AbortError' ? 'Gemini took too long. Try again, or use Describe it.' : 'Could not reach Gemini. Check your internet connection.');
+      }
+      clearTimeout(timer);
+      const msg = data?.error?.message || '';
+      if (res.status === 404 || (res.status === 400 && /not found|not supported|unknown name/i.test(msg))) { lastErr = new Error('Gemini model not available: ' + model); continue; }
       if (res.status === 429) throw new Error('Gemini free limit reached for now. Wait a minute and try again.');
-      if (!res.ok) throw new Error(data?.error?.message || 'Gemini request failed (' + res.status + ').');
+      if (!res.ok) throw new Error(msg || 'Gemini request failed (' + res.status + ').');
+      gemModel = model;
       const txt = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
       const m = txt.match(/\{[\s\S]*\}/);
       if (!m) throw new Error('The AI response could not be read. Try again.');
