@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Type2Track</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="glow g1"></div><div class="glow g2"></div>
+
+  <div class="wrap">
+    <!-- Presentation side panel (hidden on phones) -->
+    <aside class="side">
+      <div class="brand big">Type<span class="two">2</span>Track</div>
+      <p class="tag">Food logging built around carbs and blood sugar, for people managing Type 2 diabetes.</p>
+      <ul class="feats">
+        <li><span class="fi">◎</span><div><b>Carb budget per meal</b>Not calories – the number that moves blood sugar.</div></li>
+        <li><span class="fi">▣</span><div><b>Scan or snap to log</b>Free barcode scanning and AI photo logging.</div></li>
+        <li><span class="fi">⚡</span><div><b>One-tap usuals</b>Your regular meals, logged in one tap.</div></li>
+        <li><span class="fi">✚</span><div><b>Doctor-ready report</b>4 weeks of carbs, fiber and glucose to share.</div></li>
+      </ul>
+    </aside>
+
+    <div class="phone" id="phone">
+      <div class="status"><span id="clock"></span><span class="sicons"><i></i><i></i><i></i><b></b></span></div>
+
+      <!-- SPLASH -->
+      <section class="full splash" id="splash">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="lm-track" cx="60" cy="60" r="50"/><circle class="lm-arc" cx="60" cy="60" r="50"/></svg>
+          <span>2</span>
+        </div>
+        <div class="brand">Type<span class="two">2</span>Track</div>
+        <p class="sp-tag">Know your carbs.<br>Own your numbers.</p>
+        <div class="sp-btns">
+          <button class="btn primary" type="button" data-go="login">Get started</button>
+          <button class="btn ghost" type="button" data-go="login">I already have an account</button>
+        </div>
+      </section>
+
+      <!-- LOGIN (demo only) -->
+      <section class="full login" id="login" hidden>
+        <button class="back" type="button" data-go="splash" aria-label="Back">‹</button>
+        <div class="brand sm">Type<span class="two">2</span>Track</div>
+        <h2>Welcome back</h2>
+        <p class="mute">Sign in to sync your meals and meter.</p>
+        <form id="loginForm" class="lform">
+          <label for="lEmail">Email</label>
+          <input id="lEmail" class="field" type="email" placeholder="you@example.com" autocomplete="off">
+          <label for="lPass">Password</label>
+          <input id="lPass" class="field" type="password" placeholder="••••••••" autocomplete="off">
+          <button class="btn primary" type="submit">Sign in</button>
+        </form>
+        <div class="or"><span>or</span></div>
+        <button class="btn social" type="button" data-demo-login><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" fill="currentColor"/></svg>Continue with Apple</button>
+        <button class="btn social" type="button" data-demo-login><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2z" fill="#FBBC05"/><path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 5.9 12 5.9z" fill="#EA4335"/></svg>Continue with Google</button>
+        <p class="fine center">Prototype: no real account needed – any email works.</p>
+      </section>
+
+      <!-- LOADING -->
+      <section class="full loading" id="loading" hidden>
+        <div class="logo-mark spin-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="lm-track" cx="60" cy="60" r="50"/><circle class="lm-arc" cx="60" cy="60" r="50"/></svg>
+          <span>2</span>
+        </div>
+        <ul class="steps" id="steps">
+          <li>Signing you in</li>
+          <li>Syncing glucose meter</li>
+          <li>Loading your meals</li>
+          <li>Building your carb budget</li>
+        </ul>
+      </section>
+
+      <!-- APP -->
+      <div class="app" id="app" hidden>
+        <!-- HOME -->
+        <section class="screen" id="home">
+          <header class="top anim" style="--i:0">
+            <div class="av" id="avatar">S</div>
+            <div class="who"><span class="mute sm" id="date"></span><h2 id="greet">Hello</h2></div>
+            <button class="iconbtn" type="button" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+            <button class="iconbtn" type="button" data-open="report" aria-label="Doctor report"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></button>
+          </header>
+
+          <!-- Carb budget hero -->
+          <div class="hero anim" style="--i:1">
+            <div class="hero-ring" id="heroRing"></div>
+            <div class="hero-side">
+              <p class="hlbl">TODAY’S CARB BUDGET</p>
+              <div class="mini" id="miniFiber"></div>
+              <div class="mini" id="miniSugar"></div>
+            </div>
+          </div>
+
+          <!-- Glucose -->
+          <button class="card glu anim" style="--i:2" type="button" id="gluCard">
+            <div class="glu-l"><span class="lbl">GLUCOSE</span><b id="gluVal">–</b><small id="gluWhen">Tap to add a reading</small></div>
+            <svg class="spark" id="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <span class="plus" aria-hidden="true">+</span>
+          </button>
+
+          <!-- Big log methods -->
+          <h3 class="sec anim" style="--i:3">Log food</h3>
+          <div class="tiles anim" style="--i:3">
+            <button class="tile scan" type="button" data-open="scan"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg><i class="laser"></i></span><b>Scan</b><small>barcode</small></button>
+            <button class="tile photo" type="button" data-open="photo"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Snap</b><small>meal photo</small></button>
+            <button class="tile search" type="button" data-open="search"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><b>Search</b><small>USDA foods</small></button>
+          </div>
+
+          <!-- One-tap usuals -->
+          <div class="row anim" style="--i:4"><h3 class="sec">One-tap usuals</h3><span class="arrows"><button type="button" class="arw" data-scroll="-1" aria-label="Previous meal">‹</button><button type="button" class="arw" data-scroll="1" aria-label="Next meal">›</button></span></div>
+          <div class="usuals anim" style="--i:4" id="usuals"></div>
+
+          <!-- Meals with budgets -->
+          <h3 class="sec anim" style="--i:5">Today’s meals</h3>
+          <div class="card anim" style="--i:5" id="meals"></div>
+
+          <!-- Doctor report CTA -->
+          <div class="card doc anim" style="--i:6">
+            <div class="doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div>
+            <div><b>Seeing your doctor soon?</b><p>Share a 4-week report of your carbs, fiber and glucose.</p></div>
+            <button class="btn primary sm" type="button" data-open="report">Create report</button>
+          </div>
+
+          <!-- Week -->
+          <div class="card anim" style="--i:7">
+            <div class="row"><span class="lbl">THIS WEEK</span><button class="link" type="button" data-tab="trends">Weekly digest ›</button></div>
+            <div class="row mt6"><span class="big" id="wkNum"></span><span class="mute sm">days in carb goal</span></div>
+            <div class="week" id="wk"></div>
+            <div class="days" id="wkD"></div>
+          </div>
+        </section>
+
+        <!-- TRENDS -->
+        <section class="screen" id="trends" hidden>
+          <div class="hd"><h2>Weekly digest</h2><span>Last 4 weeks</span></div>
+          <button class="btn primary wide anim" style="--i:0" type="button" data-open="report">✚ Create doctor report</button>
+          <div id="trendEmpty" class="card mute" hidden>Log a few days of meals (or load sample history in Settings) to see your patterns.</div>
+          <div id="trendBody">
+            <div class="kpis anim" style="--i:1">
+              <div class="kpi carb"><b id="kCarb"></b><span id="kCarbSub"></span></div>
+              <div class="kpi fib"><b id="kFib"></b><span id="kFibSub"></span></div>
+            </div>
+            <div class="card swap anim" style="--i:2" id="swap"></div>
+            <div class="card anim" style="--i:3">
+              <p class="lbl">GOAL DAYS BY WEEK</p>
+              <div class="gw" id="gw"></div>
+              <div class="gl" id="gl"></div>
+              <div class="leg"><span><i class="sw carb"></i>Carb goal</span><span><i class="sw fib"></i>Fiber goal</span></div>
+            </div>
+            <div class="card anim" style="--i:4"><p class="lbl">WHERE YOUR CARBS COME FROM · LAST 7 DAYS</p><div id="split"></div></div>
+            <div class="card anim" style="--i:5"><p class="lbl">TOP CARB SOURCES · LAST 7 DAYS</p><div id="topFoods"></div></div>
+            <div class="card anim" style="--i:6"><p class="lbl">GLUCOSE READINGS</p><div id="gluList"></div></div>
+          </div>
+          <button class="btn soft wide" type="button" id="shareSwap">Share my swap with Carb Circle</button>
+        </section>
+
+        <!-- PEER CHAT -->
+        <section class="screen" id="chat" hidden>
+          <div class="hd"><h2>Carb Circle</h2><span>Peer chat</span></div>
+          <div class="card mute sm">Moderated by a certified diabetes care and education specialist (CDCES). Tips are shared experiences, not medical advice. Prototype: posts are saved on this device only.</div>
+          <form class="card row gap8" id="postForm">
+            <label class="vh" for="postIn">New post</label>
+            <input id="postIn" class="field" placeholder="Share a swap or ask a question" maxlength="280">
+            <button class="btn primary sm" type="submit">Post</button>
+          </form>
+          <div class="card" id="posts"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="screen" id="settings" hidden>
+          <div class="hd"><h2>Settings</h2></div>
+          <div class="card acct">
+            <div class="av" id="avatar2">S</div>
+            <div><b id="acctName"></b><span class="mute sm" id="acctEmail"></span></div>
+            <button class="link" type="button" id="logoutBtn">Sign out</button>
+          </div>
+          <div class="card">
+            <p class="lbl">DAILY GOALS</p>
+            <div class="set">Carbs<div class="step"><button type="button" data-g="carb" data-d="-10" aria-label="Lower carb goal">−</button><b id="g-carb"></b><button type="button" data-g="carb" data-d="10" aria-label="Raise carb goal">+</button></div></div>
+            <div class="set">Fiber<div class="step"><button type="button" data-g="fiber" data-d="-1" aria-label="Lower fiber goal">−</button><b id="g-fiber"></b><button type="button" data-g="fiber" data-d="1" aria-label="Raise fiber goal">+</button></div></div>
+            <div class="set">Sugar<div class="step"><button type="button" data-g="sugar" data-d="-2" aria-label="Lower sugar goal">−</button><b id="g-sugar"></b><button type="button" data-g="sugar" data-d="2" aria-label="Raise sugar goal">+</button></div></div>
+            <p class="fine">Your carb goal is split into meal budgets: breakfast 25%, lunch 30%, dinner 30%, snacks 15%. Set goals with your care team.</p>
+          </div>
+          <div class="card">
+            <p class="lbl">MEAL REMINDERS</p>
+            <div class="set">Remind me if I haven’t logged<button class="tg" type="button" id="remTg" aria-label="Meal reminders"></button></div>
+            <div class="set">Breakfast<input type="time" class="field tm" data-rem="Breakfast" aria-label="Breakfast reminder time"></div>
+            <div class="set">Lunch<input type="time" class="field tm" data-rem="Lunch" aria-label="Lunch reminder time"></div>
+            <div class="set">Dinner<input type="time" class="field tm" data-rem="Dinner" aria-label="Dinner reminder time"></div>
+            <p class="fine">Reminders fire while the app is open.</p>
+          </div>
+          <div class="card">
+            <p class="lbl">DISPLAY</p>
+            <div class="set">Theme<div class="seg theme-seg" role="group" aria-label="Theme"><button type="button" data-theme-set="system">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div></div>
+            <div class="set">Show calories<button class="tg" type="button" id="calTg" aria-label="Show calories"></button></div>
+          </div>
+          <div class="card">
+            <p class="lbl">CONNECTIONS</p>
+            <label class="stack-lbl" for="usdaKey">USDA FoodData Central key</label>
+            <input id="usdaKey" class="field" placeholder="DEMO_KEY (limited) – paste your free key">
+            <p class="fine">Free and instant at fdc.nal.usda.gov/api-key-signup.</p>
+            <label class="stack-lbl" for="gemKey">Google Gemini API key – free (photo logging)</label>
+            <input id="gemKey" class="field" type="password" placeholder="AIza…" autocomplete="off">
+            <p class="fine">Free at aistudio.google.com → Get API key. Stored only in this browser.</p>
+            <label class="stack-lbl" for="aiKey">Or: Anthropic API key (paid)</label>
+            <input id="aiKey" class="field" type="password" placeholder="sk-ant-…" autocomplete="off">
+            <p class="fine">Recognizes food in photos. Stored only in this browser. Without a key, photo logging shows a demo estimate.</p>
+          </div>
+          <div class="card">
+            <p class="lbl">DATA</p>
+            <button class="rowbtn" type="button" id="sampleBtn">Load 4 weeks of sample history</button>
+            <button class="rowbtn danger" type="button" id="clearBtn">Clear all data</button>
+          </div>
+        </section>
+
+        <nav>
+          <button class="on" type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+          <button type="button" data-tab="trends"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V10M12 16V5M17 16v-4"/></svg>Digest</button>
+          <button class="fab" type="button" id="fab" aria-label="Log something"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Circle</button>
+          <button type="button" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</button>
+        </nav>
+      </div>
+
+      <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+      <div id="toasts"></div>
+    </div>
+  </div>
+
+  <!-- DOCTOR REPORT (full page, printable) -->
+  <div id="report" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
